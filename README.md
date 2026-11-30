@@ -292,7 +292,7 @@ The application is deployed using **Streamlit Community Cloud**.
 
 **Batch-3**
 
-- GitHub: [Lokeshvallapu18](https://github.com/Lokeshvallapu18)
+- GitHub: [Lokeshvallapu18](https://github.com/Lokeshvallapu18/Bike-Rental-Sharing-Project/tree/main)
 - Repository: [Bike Rental Sharing Project](https://github.com/Lokeshvallapu18/Bike-Rental-Sharing-Project)
 - Live Application: [Streamlit App](https://bike-rental-sharing-project-lokii.streamlit.app/)
 
