@@ -24,7 +24,7 @@ features = joblib.load(
 )
 
 scaled_features = joblib.load(
-    os.path.join(MODEL_DIR, "bike_sharing_scaled_features.pkl")
+    os.path.join(MODEL_DIR, "Bike_Sharing_Scaled_features.pkl")
 )
 
 scaler = joblib.load(
