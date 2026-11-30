@@ -16,6 +16,77 @@ st.set_page_config(
 )
 
 # --------------------------------
+# CUSTOM CSS - NAVY & MERCURY THEME
+# --------------------------------
+
+st.markdown("""
+<style>
+
+/* Main background */
+.stApp {
+    background: #07152F;
+    color: #E8EDF5;
+}
+
+/* Main headings */
+h1, h2, h3 {
+    color: #C0C0C0 !important;
+}
+
+/* Normal text and labels */
+p, label, span {
+    color: #E8EDF5;
+}
+
+/* Input fields */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"] > div {
+    background-color: #19365F;
+    border: 1px solid #C0C0C0;
+}
+
+/* Slider colour */
+div[data-testid="stSlider"] [role="slider"] {
+    background-color: #C0C0C0;
+}
+
+/* Slider track */
+div[data-testid="stSlider"] div[data-baseweb="slider"] {
+    color: #C0C0C0;
+}
+
+/* Date picker */
+div[data-testid="stDateInput"] input {
+    background-color: #19365F;
+    color: #FFFFFF;
+    border: 1px solid #C0C0C0;
+}
+
+/* Buttons */
+.stButton > button {
+    background-color: #C0C0C0;
+    color: #07152F !important;
+    border: 1px solid #E8EDF5;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+/* Button hover */
+.stButton > button:hover {
+    background-color: #E8EDF5;
+    color: #07152F !important;
+    border: 1px solid #C0C0C0;
+}
+
+/* Dividers */
+hr {
+    border-color: #C0C0C0;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# --------------------------------
 # PROJECT PATHS
 # --------------------------------
 
@@ -47,7 +118,10 @@ scaler = joblib.load(
     )
 )
 
-# Exact feature order from your notebook's train_data
+# --------------------------------
+# VALIDATE FEATURE CONFIGURATION
+# --------------------------------
+
 features = [
     'year',
     'month',
@@ -69,10 +143,6 @@ features = [
     'weathersit_Light Snow',
     'weathersit_Mist'
 ]
-
-# --------------------------------
-# VALIDATE FEATURE CONFIGURATION
-# --------------------------------
 
 if list(scaler.feature_names_in_) != scaled_features:
     st.error("Scaler feature names do not match the saved scaled features.")
@@ -231,7 +301,7 @@ if st.button("Predict Bike Rentals", use_container_width=True):
         dtype=float
     )
 
-    # Apply the saved MinMaxScaler
+    # Apply saved MinMaxScaler
     input_df.loc[:, scaled_features] = scaler.transform(
         input_df.loc[:, scaled_features]
     )
