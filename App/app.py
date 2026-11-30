@@ -2,18 +2,34 @@
 import streamlit as st
 import pandas as pd
 import joblib
+import os
 
 # --------------------------------
 # Loading Saved Model and Files
 # --------------------------------
 
-model = joblib.load("Bike_Rental_sharing_project_best_rf_model.pkl")
+# Get the main project directory
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-features = joblib.load("Bike_Sharing_Features.pkl")
+# Models folder path
+MODEL_DIR = os.path.join(BASE_DIR, "Models")
 
-scaled_features = joblib.load("Bike_Sharing_Scaled_Features.pkl")
+# Load saved files
+model = joblib.load(
+    os.path.join(MODEL_DIR, "Bike_Rental_sharing_project_best_rf_model.pkl")
+)
 
-scaler = joblib.load("Bike_Rental_project_scaler.pkl")
+features = joblib.load(
+    os.path.join(MODEL_DIR, "bike_sharing_features.pkl")
+)
+
+scaled_features = joblib.load(
+    os.path.join(MODEL_DIR, "bike_sharing_scaled_features.pkl")
+)
+
+scaler = joblib.load(
+    os.path.join(MODEL_DIR, "Bike_Rental_project_scaler.pkl")
+)
 
 
 # --------------------------------
@@ -100,15 +116,17 @@ if st.button("Predict Bike Rentals"):
     input_data["weathersit_Light Snow"] = 1 if weather == "Light Snow" else 0
     input_data["weathersit_Heavy Rain"] = 1 if weather == "Heavy Rain" else 0
 
-    # Convert Input into DataFrame
-    input_df = pd.DataFrame([input_data])
+    # Create DataFrame using the exact training feature columns
+    input_df = pd.DataFrame(0, index=[0], columns=features)
 
-    # Arrange Features in Training Order
-    input_df = input_df[features]
+    # Fill the user input values
+    for col, value in input_data.items():
+        if col in input_df.columns:
+            input_df.loc[0, col] = value
 
     # Apply Saved MinMaxScaler
-    input_df[scaled_features] = scaler.transform(
-        input_df[scaled_features]
+    input_df.loc[:, scaled_features] = scaler.transform(
+        input_df.loc[:, scaled_features]
     )
 
     # Model Prediction
