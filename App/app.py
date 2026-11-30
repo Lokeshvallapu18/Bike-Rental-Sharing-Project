@@ -117,7 +117,7 @@ if st.button("Predict Bike Rentals"):
     input_data["weathersit_Heavy Rain"] = 1 if weather == "Heavy Rain" else 0
 
     # Create DataFrame using the exact training feature columns
-    input_df = pd.DataFrame(0, index=[0], columns=features)
+    input_df = pd.DataFrame(0.0, index=[0], columns=features, dtype=float)
 
     # Fill the user input values
     for col, value in input_data.items():
