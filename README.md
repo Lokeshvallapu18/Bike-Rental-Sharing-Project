@@ -290,7 +290,7 @@ The application is deployed using **Streamlit Community Cloud**.
 
 ## 👨‍💻 11. Developed By
 
-**Lokesh Vallapu**
+**Batch-3**
 
 - GitHub: [Lokeshvallapu18](https://github.com/Lokeshvallapu18)
 - Repository: [Bike Rental Sharing Project](https://github.com/Lokeshvallapu18/Bike-Rental-Sharing-Project)
