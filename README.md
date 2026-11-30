@@ -183,24 +183,40 @@ Bike-Rental-Sharing-Project/
 ├── App/
 │   └── app.py
 │
-├── Models/
-│   ├── Bike_Rental_sharing_project_best_rf_model.pkl
-│   ├── Bike_Sharing_Scaled_Features.pkl
-│   └── Bike_Rental_project_scaler.pkl
+├── Bike_Rental_Notebook/
+│   └── Bike Sharing Rental Final Project.ipynb
 │
-├── requirements.txt
+├── Dataset/
+│   └── Dataset (2) (1).csv
+│
+├── Models/
+│   ├── Bike_Rental_project_scaler.pkl
+│   ├── Bike_Rental_sharing_project_best_rf_model.pkl
+│   ├── bike_sharing_features.pkl
+│   └── Bike_Sharing_Scaled_Features.pkl
+│
+├── .gitattributes
+├── .gitignore
 ├── Dockerfile
-└── README.md
+└── requirements.txt
 ```
 
-| File | Description |
-|---|---|
-| `App/app.py` | Streamlit application |
-| `Models/` | Trained model and preprocessing artifacts |
-| `requirements.txt` | Required Python libraries |
-| `Dockerfile` | Docker configuration |
-| `README.md` | Project documentation |
+### Folder and File Description
 
+| Folder/File | Description |
+|---|---|
+| `App/` | Contains the Streamlit application. |
+| `Bike_Rental_Notebook/` | Contains the Jupyter Notebook for EDA, preprocessing and model development. |
+| `Dataset/` | Stores the original bike-sharing dataset. |
+| `Models/` | Contains the trained Random Forest model and preprocessing artifacts. |
+| `app.py` | Main application file for bike rental predictions. |
+| `Dockerfile` | Instructions for building the Docker image. |
+| `requirements.txt` | Contains the required Python dependencies. |
+| `.gitignore` | Specifies files excluded from Git tracking. |
+| `.gitattributes` | Contains Git attributes and Git LFS configuration. |
+| `README.md` | Project documentation.
+
+--------
 ## 🚀 9. Installation and Execution
 
 ### Clone the Repository
