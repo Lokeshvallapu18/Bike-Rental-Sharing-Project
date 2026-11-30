@@ -3,91 +3,191 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+from datetime import date
 
 # --------------------------------
-# Loading Saved Model and Files
+# PAGE CONFIGURATION
 # --------------------------------
 
-# Get the main project directory
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-# Models folder path
-MODEL_DIR = os.path.join(BASE_DIR, "Models")
-
-# Load saved files
-model = joblib.load(
-    os.path.join(MODEL_DIR, "Bike_Rental_sharing_project_best_rf_model.pkl")
+st.set_page_config(
+    page_title="Bike Sharing Demand Prediction",
+    page_icon="🚲",
+    layout="wide"
 )
 
-features = joblib.load(
-    os.path.join(MODEL_DIR, "bike_sharing_features.pkl")
+# --------------------------------
+# PROJECT PATHS
+# --------------------------------
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODEL_DIR = os.path.join(BASE_DIR, "Models")
+
+# --------------------------------
+# LOAD TRAINED MODEL AND FILES
+# --------------------------------
+
+model = joblib.load(
+    os.path.join(
+        MODEL_DIR,
+        "Bike_Rental_sharing_project_best_rf_model.pkl"
+    )
 )
 
 scaled_features = joblib.load(
-    os.path.join(MODEL_DIR, "Bike_Sharing_Scaled_Features.pkl")
+    os.path.join(
+        MODEL_DIR,
+        "Bike_Sharing_Scaled_Features.pkl"
+    )
 )
 
 scaler = joblib.load(
-    os.path.join(MODEL_DIR, "Bike_Rental_project_scaler.pkl")
+    os.path.join(
+        MODEL_DIR,
+        "Bike_Rental_project_scaler.pkl"
+    )
 )
 
+# Exact feature order from your notebook's train_data
+features = [
+    'year',
+    'month',
+    'hour',
+    'weekday',
+    'temp',
+    'humidity',
+    'windspeed',
+    'season_fall',
+    'season_springer',
+    'season_summer',
+    'season_winter',
+    'holiday_No',
+    'holiday_Yes',
+    'workingday_No work',
+    'workingday_Working Day',
+    'weathersit_Clear',
+    'weathersit_Heavy Rain',
+    'weathersit_Light Snow',
+    'weathersit_Mist'
+]
 
 # --------------------------------
-# Streamlit Application
+# VALIDATE FEATURE CONFIGURATION
 # --------------------------------
 
-st.title("Bike Sharing Demand Prediction")
+if list(scaler.feature_names_in_) != scaled_features:
+    st.error("Scaler feature names do not match the saved scaled features.")
+    st.stop()
 
-st.write("Predict the number of bikes rented based on weather and time.")
+if not set(scaled_features).issubset(features):
+    st.error("Some scaled features are missing from model features.")
+    st.stop()
+
+# --------------------------------
+# STREAMLIT APPLICATION
+# --------------------------------
+
+st.title("🚲 Bike Sharing Demand Prediction")
+
+st.write(
+    "Predict the number of bikes rented based on "
+    "date, time and weather conditions."
+)
 
 st.header("Enter Bike Rental Details")
 
-
 # --------------------------------
-# User Inputs
-# --------------------------------
-
-hr = st.slider("Select Hour", 0, 23, 12)
-
-weekday = st.selectbox("Select Weekday", list(range(7)))
-
-temp = st.slider("Temperature", 0.0, 1.0, 0.5)
-
-hum = st.slider("Humidity", 0.0, 1.0, 0.5)
-
-windspeed = st.slider("Wind Speed", 0.0, 1.0, 0.2)
-
-season = st.selectbox(
-    "Select Season",
-    ["springer", "summer", "fall", "winter"]
-)
-
-year = st.selectbox("Select Year", [2011, 2012])
-
-month = st.selectbox("Select Month", list(range(1, 13)))
-
-holiday = st.selectbox("Is it a holiday?", ["No", "Yes"])
-
-workingday = st.selectbox(
-    "Is it a working day?",
-    ["Working Day", "No work"]
-)
-
-weather = st.selectbox(
-    "Select Weather",
-    ["Clear", "Mist", "Light Snow", "Heavy Rain"]
-)
-
-
-# --------------------------------
-# Prediction
+# DATE AND TIME INPUTS
 # --------------------------------
 
-if st.button("Predict Bike Rentals"):
+date_col, hour_col = st.columns([2, 1])
+
+with date_col:
+    selected_date = st.date_input(
+        "DATE",
+        value=date(2012, 6, 15),
+        min_value=date(2011, 1, 1),
+        max_value=date(2012, 12, 31),
+        format="YYYY/MM/DD"
+    )
+
+with hour_col:
+    hr = st.selectbox(
+        "HOUR",
+        list(range(24)),
+        index=8,
+        format_func=lambda x: f"{x:02d}:00"
+    )
+
+# Extract date features
+year = selected_date.year
+month = selected_date.month
+
+# Dataset weekday: Sunday = 0
+weekday = (selected_date.weekday() + 1) % 7
+
+st.divider()
+
+# --------------------------------
+# WEATHER CONDITIONS
+# --------------------------------
+
+st.subheader("Weather Conditions")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    season = st.selectbox(
+        "Select Season",
+        ["springer", "summer", "fall", "winter"]
+    )
+
+    holiday = st.selectbox(
+        "Is it a holiday?",
+        ["No", "Yes"]
+    )
+
+with col2:
+    workingday = st.selectbox(
+        "Is it a working day?",
+        ["Working Day", "No work"]
+    )
+
+    weather = st.selectbox(
+        "Select Weather",
+        ["Clear", "Mist", "Light Snow", "Heavy Rain"]
+    )
+
+col3, col4, col5 = st.columns(3)
+
+with col3:
+    temp = st.slider(
+        "Temperature",
+        0.0, 1.0, 0.5
+    )
+
+with col4:
+    hum = st.slider(
+        "Humidity",
+        0.0, 1.0, 0.5
+    )
+
+with col5:
+    windspeed = st.slider(
+        "Wind Speed",
+        0.0, 1.0, 0.2
+    )
+
+st.divider()
+
+# --------------------------------
+# PREDICTION
+# --------------------------------
+
+if st.button("Predict Bike Rentals", use_container_width=True):
 
     input_data = {}
 
-    # Numerical Features
+    # Numerical features
     input_data["year"] = year
     input_data["month"] = month
     input_data["hour"] = hr
@@ -96,42 +196,51 @@ if st.button("Predict Bike Rentals"):
     input_data["humidity"] = hum
     input_data["windspeed"] = windspeed
 
-    # Season Encoding
-    input_data["season_fall"] = 1 if season == "fall" else 0
-    input_data["season_springer"] = 1 if season == "springer" else 0
-    input_data["season_summer"] = 1 if season == "summer" else 0
-    input_data["season_winter"] = 1 if season == "winter" else 0
+    # Season encoding
+    input_data["season_fall"] = int(season == "fall")
+    input_data["season_springer"] = int(season == "springer")
+    input_data["season_summer"] = int(season == "summer")
+    input_data["season_winter"] = int(season == "winter")
 
-    # Holiday Encoding
-    input_data["holiday_No"] = 1 if holiday == "No" else 0
-    input_data["holiday_Yes"] = 1 if holiday == "Yes" else 0
+    # Holiday encoding
+    input_data["holiday_No"] = int(holiday == "No")
+    input_data["holiday_Yes"] = int(holiday == "Yes")
 
-    # Working Day Encoding
-    input_data["workingday_No work"] = 1 if workingday == "No work" else 0
-    input_data["workingday_Working Day"] = 1 if workingday == "Working Day" else 0
+    # Working day encoding
+    input_data["workingday_No work"] = int(
+        workingday == "No work"
+    )
+    input_data["workingday_Working Day"] = int(
+        workingday == "Working Day"
+    )
 
-    # Weather Encoding
-    input_data["weathersit_Clear"] = 1 if weather == "Clear" else 0
-    input_data["weathersit_Mist"] = 1 if weather == "Mist" else 0
-    input_data["weathersit_Light Snow"] = 1 if weather == "Light Snow" else 0
-    input_data["weathersit_Heavy Rain"] = 1 if weather == "Heavy Rain" else 0
+    # Weather encoding
+    input_data["weathersit_Clear"] = int(weather == "Clear")
+    input_data["weathersit_Heavy Rain"] = int(
+        weather == "Heavy Rain"
+    )
+    input_data["weathersit_Light Snow"] = int(
+        weather == "Light Snow"
+    )
+    input_data["weathersit_Mist"] = int(weather == "Mist")
 
-    # Create DataFrame using the exact training feature columns
-    input_df = pd.DataFrame(0.0, index=[0], columns=features, dtype=float)
+    # Create DataFrame in exact training feature order
+    input_df = pd.DataFrame(
+        [input_data],
+        columns=features,
+        dtype=float
+    )
 
-    # Fill the user input values
-    for col, value in input_data.items():
-        if col in input_df.columns:
-            input_df.loc[0, col] = value
-
-    # Apply Saved MinMaxScaler
+    # Apply the saved MinMaxScaler
     input_df.loc[:, scaled_features] = scaler.transform(
         input_df.loc[:, scaled_features]
     )
 
-    # Model Prediction
+    # Predict
     prediction = model.predict(input_df)
 
+    predicted_count = max(0, round(float(prediction[0])))
+
     st.success(
-        f"Predicted Bike Rentals: {round(prediction[0])}"
+        f"Predicted Bike Rentals: {predicted_count}"
     )
